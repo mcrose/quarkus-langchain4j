@@ -31,6 +31,7 @@ public class OllamaContainer extends org.testcontainers.ollama.OllamaContainer {
     public static final String CONFIG_OLLAMA_ENDPOINT = OllamaDevServicesProcessor.FEATURE + ".ollama.endpoint";
     public static final int DEFAULT_OLLAMA_PORT = 11434;
     private static final String DEFAULT_OLLAMA_DIRECTORY = "/root/.ollama";
+    private static final String DEFAULT_OLLAMA_MODELS_DIRECTORY = "OLLAMA_MODELS";
 
     private final boolean useSharedNetwork;
 
@@ -46,7 +47,12 @@ public class OllamaContainer extends org.testcontainers.ollama.OllamaContainer {
         super.withLabel(OllamaDevServicesProcessor.DEV_SERVICE_LABEL, OllamaDevServicesProcessor.PROVIDER)
                 .withStartupTimeout(Duration.ofMinutes(1));
 
-        var localOllamaDir = Paths.get(System.getProperty("user.home"), ".ollama").normalize();
+        final Path localOllamaDir;
+        if (System.getenv(DEFAULT_OLLAMA_MODELS_DIRECTORY) == null) {
+            localOllamaDir = Paths.get(System.getProperty("user.home"), ".ollama").normalize();
+        } else {
+            localOllamaDir = Paths.get(System.getenv(DEFAULT_OLLAMA_MODELS_DIRECTORY)).normalize();
+        }
         createLocalOllamaDirIfNeeded(localOllamaDir);
 
         if (Files.isDirectory(localOllamaDir)) {
